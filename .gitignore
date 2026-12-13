@@ -1,0 +1,31 @@
+# --- Rust build output ---
+/target/
+**/*.rs.bk
+*.pdb
+
+# Note: Cargo.lock is intentionally committed (this is a binary crate).
+
+# --- Local task data (never commit personal tasks) ---
+db.json
+*.json.tmp
+
+# --- Secrets & environment ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# --- Editors & IDEs ---
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# --- OS files ---
+.DS_Store
+Thumbs.db
+
+# --- Claude Code local settings ---
+.claude/settings.local.json
