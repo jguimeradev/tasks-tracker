@@ -35,6 +35,7 @@ tasks project rm Website --force          # also deletes its tasks
 tasks add "Design landing page" -p Website -P high --due 2026-12-20 -d "Hero + signup"
 tasks ls                                  # open tasks, by priority then due date
 tasks ls --all -p Website -s blocked -P high
+tasks ls -c name,due,pri                  # choose columns and their order
 tasks show 1
 tasks edit 1 --status blocked --no-due
 tasks start 1 2                           # -> in-progress
@@ -47,6 +48,11 @@ tasks export [out.md] [-p Website]
 
 Projects can be referred to by name (case-insensitive) or id. `add` and `edit -p`
 create the project if it doesn't exist. `tasks p` is short for `tasks project`, `tasks a` for `add`.
+
+`ls` columns are `id`, `pri`, `stat`, `due`, `proj`, `name`, `desc` (also `priority`, `status`,
+`project`, `description`). `desc` shows the first line of the description and is off by default.
+Leave a column out to hide it. Set `TASKS_COLUMNS` (e.g. in your shell profile) to
+change the default order; `-c` overrides it.
 
 ### Compact `ls` output
 

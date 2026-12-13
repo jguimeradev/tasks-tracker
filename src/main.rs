@@ -64,6 +64,10 @@ enum Cmd {
         /// Include done and cancelled tasks
         #[arg(short, long)]
         all: bool,
+        /// Columns to show, in order, comma-separated (e.g. name,due,pri)
+        #[arg(short, long, value_enum, value_delimiter = ',', env = "TASKS_COLUMNS",
+              default_value = "id,pri,stat,due,proj,name")]
+        columns: Vec<Column>,
     },
 
     /// Show every field of a task
@@ -186,7 +190,12 @@ fn run() -> Result<()> {
             true
         }
 
-        Cmd::List { project, status, priority, all } => {
+        Cmd::List { project, status, priority, all, columns } => {
+            for (i, c) in columns.iter().enumerate() {
+                if columns[..i].contains(c) {
+                    bail!("column '{}' is listed twice", c.header().to_lowercase());
+                }
+            }
             let pid = project.as_deref().map(|p| project_id(&db, p)).transpose()?;
             let mut tasks: Vec<&Task> = db
                 .tasks
@@ -208,7 +217,7 @@ fn run() -> Result<()> {
                     .then_with(|| a.due.unwrap_or(NaiveDate::MAX).cmp(&b.due.unwrap_or(NaiveDate::MAX)))
                     .then(a.id.cmp(&b.id))
             });
-            print_table(&db, &tasks);
+            print_table(&db, &tasks, &columns);
             false
         }
 
@@ -508,7 +517,51 @@ fn project_id(db: &Db, key: &str) -> Result<u32> {
         .with_context(|| format!("no project named '{key}'"))
 }
 
-fn print_table(db: &Db, tasks: &[&Task]) {
+/// A column of `tasks ls`.
+#[derive(Clone, Copy, PartialEq, clap::ValueEnum)]
+enum Column {
+    Id,
+    #[value(alias = "priority")]
+    Pri,
+    #[value(alias = "status")]
+    Stat,
+    Due,
+    #[value(alias = "project")]
+    Proj,
+    Name,
+    /// First line of the task description
+    #[value(alias = "description")]
+    Desc,
+}
+
+impl Column {
+    fn header(self) -> &'static str {
+        match self {
+            Column::Id => "ID",
+            Column::Pri => "PRI",
+            Column::Stat => "STAT",
+            Column::Due => "DUE",
+            Column::Proj => "PROJ",
+            Column::Name => "NAME",
+            Column::Desc => "DESC",
+        }
+    }
+
+    /// Width cap when the column is not the last one (the last gets the rest of the terminal).
+    fn max_width(self) -> usize {
+        match self {
+            Column::Id => 6,
+            Column::Pri => 4,
+            Column::Stat => 6,
+            Column::Due => 9,
+            Column::Proj => 12,
+            Column::Name => 40,
+            Column::Desc => 40,
+        }
+    }
+}
+
+fn print_table(db: &Db, tasks: &[&Task], columns: &[Column]) {
     if tasks.is_empty() {
         println!("{}", paint(style::GRAY, "No tasks."));
         return;
@@ -528,17 +581,24 @@ fn print_table(db: &Db, tasks: &[&Task]) {
                     s
                 }
             };
-            vec![
-                Cell::new(t.id.to_string(), style::GRAY),
-                Cell::new(short_priority(t.priority), style::priority_style(t.priority)),
-                Cell::new(short_status(t.status), style::status_style(t.status)),
-                Cell::new(due, style::due_style(t.due, t.status, today)),
-                Cell::new(db.project_name(t.project_id), style::MAGENTA),
-                Cell::md(t.name.clone(), if closed { style::DIM } else { "" }),
-            ]
+            columns
+                .iter()
+                .map(|c| match c {
+                    Column::Id => Cell::new(t.id.to_string(), style::GRAY),
+                    Column::Pri => Cell::new(short_priority(t.priority), style::priority_style(t.priority)),
+                    Column::Stat => Cell::new(short_status(t.status), style::status_style(t.status)),
+                    Column::Due => Cell::new(due.clone(), style::due_style(t.due, t.status, today)),
+                    Column::Proj => Cell::new(db.project_name(t.project_id), style::MAGENTA),
+                    Column::Name => Cell::md(t.name.clone(), if closed { style::DIM } else { "" }),
+                    Column::Desc => Cell::md(t.description.lines().next().unwrap_or(""), style::GRAY),
+                })
+                .collect()
         })
         .collect();
-    style::table(&["ID", "PRI", "STAT", "DUE", "PROJ", "NAME"], &[true, false, false, false, false, false], &[6, 4, 6, 9, 12], &rows);
+    let headers: Vec<&str> = columns.iter().map(|c| c.header()).collect();
+    let right: Vec<bool> = columns.iter().map(|&c| c == Column::Id).collect();
+    let max: Vec<usize> = columns.iter().map(|c| c.max_width()).collect();
+    style::table(&headers, &right, &max, &rows);
 }
 
 fn short_priority(p: Priority) -> &'static str {

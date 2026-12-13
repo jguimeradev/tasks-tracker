@@ -28,6 +28,9 @@ Projects can be named by **name** (case-insensitive) or **id**. Run `tasks <comm
 | `tasks ls -p Web` | Only one project |
 | `tasks ls -s todo -s blocked` | Only these statuses |
 | `tasks ls -P high` | Priority high or above |
+| `tasks ls -c name,due,pri` | Only these columns, in this order |
+| `tasks ls -c id,name,desc` | Show the first line of each description |
+| `export TASKS_COLUMNS=proj,name,due` | Default columns for every `ls` (`-c` overrides) |
 | `tasks show 3` | All fields of task 3, including createdAt/updatedAt |
 | `tasks start 3 4` | Set to in-progress |
 | `tasks done 3 4` | Set to done |
