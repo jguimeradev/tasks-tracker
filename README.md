@@ -125,3 +125,5 @@ tasks import README.md --section "To-do" --section "Challenges" -P high
 - `**Bold lead.** rest` → name `Bold lead`, description `rest`. Indented lines join the description.
 - `# Heading` is the project; without one, the file name is used.
 - `-P` sets the priority for tasks that don't set one. A section name that isn't found is an error.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for how the app is built.
