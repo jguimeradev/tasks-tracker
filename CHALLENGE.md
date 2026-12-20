@@ -1,20 +1,24 @@
-# Challenge: rebuild `tasks` in five other languages
+# Challenge: rebuild `tasks` in seven useful languages
 
-This app is small (about 1,900 lines of Rust) but touches the parts every real program needs: argument parsing, a data model, JSON files, text parsing and terminal output. That makes it a good project for learning a new language as a hobby.
+This app is small (about 1,900 lines of Rust) but touches the parts every real program needs: argument parsing, a data model, JSON files, text parsing and terminal output. That makes it a good project for learning a new language.
 
 Rebuild it in each language below. The Rust version and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) are the spec.
 
 ## The languages
 
-| # | Language | What it teaches you | CLI parsing | JSON |
-| --- | --- | --- | --- | --- |
-| 1 | [Go](https://go.dev/doc/) | Simple types, explicit error values, a strong standard library | [`flag`](https://pkg.go.dev/flag) (stdlib) or [cobra](https://github.com/spf13/cobra) | [`encoding/json`](https://pkg.go.dev/encoding/json) (stdlib) |
-| 2 | [Elixir](https://elixir-lang.org/docs.html) | Functional programming, immutable data, pattern matching, pipelines | [`OptionParser`](https://hexdocs.pm/elixir/OptionParser.html) (stdlib) | [Jason](https://hexdocs.pm/jason/) |
-| 3 | [OCaml](https://ocaml.org/docs) | Strong type inference, variants for `Status` and `Priority`, modules | [Cmdliner](https://erratique.ch/software/cmdliner/doc/) | [Yojson](https://github.com/ocaml-community/yojson) |
-| 4 | [Zig](https://ziglang.org/documentation/master/) | Manual memory management with allocators, no hidden control flow | [`std.process` args](https://ziglang.org/documentation/master/std/) or [zig-clap](https://github.com/Hejsil/zig-clap) | [`std.json`](https://ziglang.org/documentation/master/std/) (stdlib) |
-| 5 | [Haskell](https://www.haskell.org/documentation/) | Pure functions, keeping IO at the edges, type classes | [optparse-applicative](https://hackage.haskell.org/package/optparse-applicative) | [aeson](https://hackage.haskell.org/package/aeson) |
+| # | Language | Where it's used | What it teaches you | CLI parsing | JSON |
+| --- | --- | --- | --- | --- | --- |
+| 1 | [TypeScript](https://www.typescriptlang.org/docs/) | Web front ends, Node.js back ends | Types on top of JavaScript, union types for `Status` and `Priority`, checking untrusted data | [`util.parseArgs`](https://nodejs.org/api/util.html) (stdlib) | `JSON` (built in) |
+| 2 | [Python](https://docs.python.org/3/) | Scripting, data, AI, back ends | Dataclasses, type hints, writing a lot with little code | [`argparse`](https://docs.python.org/3/library/argparse.html) (stdlib) | [`json`](https://docs.python.org/3/library/json.html) (stdlib) |
+| 3 | [PHP](https://www.php.net/manual/en/) | Websites, WordPress, Laravel and Symfony back ends | Backed enums for `Status` and `Priority`, typed and readonly properties, Composer packages | [Symfony Console](https://symfony.com/doc/current/components/console.html) | [`json_encode` / `json_decode`](https://www.php.net/manual/en/book.json.php) (stdlib) |
+| 4 | [Go](https://go.dev/doc/) | Cloud services, DevOps and CLI tools | Simple types, explicit error values, shipping a single binary | [`flag`](https://pkg.go.dev/flag) (stdlib) or [cobra](https://github.com/spf13/cobra) | [`encoding/json`](https://pkg.go.dev/encoding/json) (stdlib) |
+| 5 | [C#](https://learn.microsoft.com/en-us/dotnet/csharp/) | Business back ends, desktop apps, Unity games | Classes and records, LINQ for filtering and sorting | [System.CommandLine](https://learn.microsoft.com/en-us/dotnet/standard/commandline/) | [`System.Text.Json`](https://learn.microsoft.com/en-us/dotnet/standard/serialization/system-text-json/overview) (stdlib) |
+| 6 | [Kotlin](https://kotlinlang.org/docs/home.html) | Android apps, JVM back ends | Null safety, data classes, sealed types, the JVM ecosystem | [Clikt](https://ajalt.github.io/clikt/) | [kotlinx.serialization](https://github.com/Kotlin/kotlinx.serialization) |
+| 7 | [C](https://en.cppreference.com/w/c) | Operating systems, embedded devices, language runtimes | Pointers, manual memory management, building your own strings and lists | [`getopt_long`](https://man7.org/linux/man-pages/man3/getopt.3.html) (glibc) | [cJSON](https://github.com/DaveGamble/cJSON) |
 
-The order goes roughly from the most familiar style to the least. Go is the gentlest start; Haskell will change how you think about the `store` and `main` split.
+All seven are widely used at work, and each covers a different area. TypeScript comes first because it builds on JavaScript; Python, PHP and Go are quick to pick up; C# and Kotlin bring bigger toolchains and a more object-oriented style. C comes last: the language is small, but you manage memory and build strings and lists yourself.
+
+TypeScript tip: recent Node.js versions run `.ts` files directly, but only strip the types. Run `tsc --noEmit` to check them, and use union types instead of `enum`, which [that mode doesn't support](https://nodejs.org/api/typescript.html).
 
 ## Milestones
 
